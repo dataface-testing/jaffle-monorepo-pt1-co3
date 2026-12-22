@@ -1,0 +1,88 @@
+title: "Jaffle Games Studio Performance"
+notes: "Monthly portfolio revenue, title performance, and player activity from the leadership dbt marts."
+
+source: studio_exports
+
+text: |
+  Monthly studio metrics from **August 2025 through August 2026**. August 2026 is partial, through August 5.
+
+queries:
+  monthly:
+    sql: |
+      SELECT *
+      FROM studio_kpis
+      ORDER BY activity_month
+    formats:
+      net_revenue_usd: currency
+      studio_net_revenue_usd: currency
+      net_revenue_premium_usd: currency
+      net_revenue_iap_usd: currency
+      net_revenue_season_pass_usd: currency
+      net_revenue_dlc_usd: currency
+      refunds_chargebacks_usd: currency
+      marketing_spend_usd: currency
+      monthly_active_players: integer
+      marketing_installs: integer
+
+  title_monthly:
+    sql: |
+      SELECT title_name, activity_month, net_revenue_usd
+      FROM title_performance
+      ORDER BY activity_month, title_name
+    formats:
+      net_revenue_usd: currency
+
+charts:
+  revenue_trend:
+    query: monthly
+    type: line
+    title: "Net Revenue and Studio Share"
+    x: activity_month
+    y: [net_revenue_usd, studio_net_revenue_usd]
+    x_label: Month
+    y_label: USD
+    field_labels:
+      net_revenue_usd: Net revenue
+      studio_net_revenue_usd: Studio net
+
+  revenue_streams:
+    query: monthly
+    type: bar
+    title: "Net Revenue by Stream"
+    subtitle: "Refunds and chargebacks are negative."
+    x: activity_month
+    y: [net_revenue_premium_usd, net_revenue_iap_usd, net_revenue_season_pass_usd, net_revenue_dlc_usd, refunds_chargebacks_usd]
+    x_label: Month
+    y_label: USD
+    field_labels:
+      net_revenue_premium_usd: Premium
+      net_revenue_iap_usd: In-app purchases
+      net_revenue_season_pass_usd: Season pass
+      net_revenue_dlc_usd: DLC
+      refunds_chargebacks_usd: Refunds and chargebacks
+    style:
+      stack: zero
+
+  title_revenue:
+    query: title_monthly
+    type: line
+    title: "Net Revenue by Title"
+    x: activity_month
+    y: net_revenue_usd
+    color: title_name
+    x_label: Month
+    y_label: USD
+
+  player_activity:
+    query: monthly
+    type: line
+    title: "Monthly Active Players"
+    x: activity_month
+    y: monthly_active_players
+    x_label: Month
+
+rows:
+  - revenue_trend
+  - revenue_streams
+  - title_revenue
+  - player_activity
